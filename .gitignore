@@ -1,0 +1,9 @@
+.env
+data/*.db*
+data/screenshots/
+logs/*.log*
+tests/mock_site/received.jsonl
+__pycache__/
+.pytest_cache/
+venv/
+.venv/

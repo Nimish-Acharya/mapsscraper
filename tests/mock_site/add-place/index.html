@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- TEST FIXTURE ONLY: a stand-in for http://localhost:5173/add-place so the
+     scraper can be tested without your real website. It is NOT part of the scraper. -->
+<html><head><meta charset="utf-8"><title>Add place (mock)</title>
+<style>body{font-family:sans-serif;max-width:560px;margin:20px auto} label{display:block;margin-top:8px}
+input,select,textarea{width:100%;padding:4px} #map{height:90px;background:#dfe;position:relative;margin-top:8px}
+.leaflet-marker-icon{position:absolute;left:50%;top:50%;width:14px;height:14px;background:red;border-radius:50%}
+.error{color:#b00}</style></head><body>
+<h1>Add a place</h1>
+<form id="f" novalidate>
+  <label for="n">Place name *</label><input id="n" name="name" required>
+  <label for="a">Address *</label><input id="a" name="address" required>
+  <label for="d">Description</label><textarea id="d" name="description"></textarea>
+  <label for="t">Establishment type *</label>
+  <select id="t" name="type" required><option value="">Choose...</option>
+    <option>Restaurant</option><option>Cafe</option><option>Bar / pub</option><option>Bakery</option>
+    <option>Street food</option><option>Hotel</option><option>Local eatery</option><option>Other</option></select>
+  <div id="otherbox" hidden><label for="o">Other establishment type *</label><input id="o" name="other_type"></div>
+  <label for="c">Cuisines</label><input id="c" name="cuisines">
+  <label for="g">Tags</label><input id="g" name="tags">
+  <label for="i">Image URL</label><input id="i" name="image_url">
+  <label for="p">Phone</label><input id="p" name="phone">
+  <label for="w">Website</label><input id="w" name="website">
+  <label for="la">Latitude *</label><input id="la" name="latitude" required>
+  <label for="lo">Longitude *</label><input id="lo" name="longitude" required>
+  <div id="map">map<span id="marker" class="leaflet-marker-icon" hidden></span></div>
+  <button type="submit">Add Place</button>
+</form>
+<div id="msg"></div>
+<script>
+const f=document.getElementById('f');
+document.getElementById('t').addEventListener('change',e=>{document.getElementById('otherbox').hidden=e.target.value!=='Other'});
+function upd(){const la=parseFloat(f.latitude.value),lo=parseFloat(f.longitude.value);
+  document.getElementById('marker').hidden=!(la>=-90&&la<=90&&lo>=-180&&lo<=180)}
+f.latitude.addEventListener('input',upd);f.longitude.addEventListener('input',upd);
+f.addEventListener('submit',e=>{e.preventDefault();const m=document.getElementById('msg');m.innerHTML='';
+  const bad=[];['name','address','type','latitude','longitude'].forEach(k=>{if(!f[k].value.trim())bad.push(k)});
+  if(f.type.value==='Other'&&!f.other_type.value.trim())bad.push('other type');
+  if(bad.length){m.innerHTML='<p class="error">Please fill: '+bad.join(', ')+'</p>';return}
+  fetch('/__submitted',{method:'POST',body:new FormData(f)}).catch(()=>{});
+  m.innerHTML='<p id="ok">Place added successfully!</p>';f.reset();upd();
+  document.getElementById('otherbox').hidden=true;});
+</script></body></html>
